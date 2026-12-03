@@ -220,9 +220,10 @@ request changes code, every later push to it runs every workflow.
 
 ### Quick by default, full by exception
 
-The full profile is slow. gctorture at step 20 alone has taken 36 to 107
-minutes on sibling packages. Waiting on it between roadmap stages was the
-main thing slowing roadmaps down, so:
+The full profile is slow. gctorture at step 20 alone took 36 to 107
+minutes on sibling packages; the sensitive step has been 100 since
+2026-12-03 (r-actions v1.49.0). Waiting on it between roadmap stages was
+the main thing slowing roadmaps down, so:
 
 - **Pull requests run the quick profile.** It should finish in under five
   minutes. If it doesn't, raise gctorture's `quick-step` or trim
