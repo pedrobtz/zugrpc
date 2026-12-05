@@ -91,13 +91,16 @@ settings from <code><a href="https://pedrobtz.github.io/zuhttp/reference/zu_tls.
 <span><span class="co">#&gt;   transport: cleartext HTTP/2 (h2c)</span></span>
 <span><span class="co">#&gt;   state:     open</span></span>
 <span><span class="co">#&gt;   streams:   0 open</span></span></code></pre></div>
-<p><code>headers</code> go on every call, <code>keepalive</code> keeps
-an idle connection checked, and <code>max_message</code> limits the size
-of a response message.</p>
+<p><code>headers</code> go on every call, <code>credentials</code>
+authenticate each call, <code>keepalive</code> keeps an idle connection
+checked, and <code>max_message</code> limits the size of a response
+message. A token goes in <code>credentials</code>, never in
+<code>headers</code>: headers are part of the channel, and would be
+saved or sent to another process with it.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/grpc_channel.html">grpc_channel</a></span><span class="op">(</span></span>
 <span>  <span class="st">"https://spark.example.org:443"</span>,</span>
-<span>  headers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>authorization <span class="op">=</span> <span class="st">"Bearer ..."</span><span class="op">)</span>,</span>
+<span>  credentials <span class="op">=</span> <span class="fu"><a href="../reference/grpc_bearer_token.html">grpc_bearer_token</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"SPARK_TOKEN"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  keepalive <span class="op">=</span> <span class="fu"><a href="../reference/grpc_keepalive.html">grpc_keepalive</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">60</span>, timeout <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
 <span>  max_message <span class="op">=</span> <span class="fl">128</span> <span class="op">*</span> <span class="fl">1024</span><span class="op">^</span><span class="fl">2</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -226,7 +229,7 @@ with.</p>
 speaks HTTP/2 and its TLS backend.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/zugrpc_info.html">zugrpc_info</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; zugrpc 0.0.0.9000 on zuhttp 0.1.0.9000</span></span>
+<span><span class="co">#&gt; zugrpc 0.0.0.9000 on zuhttp 0.1.1</span></span>
 <span><span class="co">#&gt;   HTTP/2:      yes</span></span>
 <span><span class="co">#&gt;   TLS backend: openssl</span></span></code></pre></div>
 </div>

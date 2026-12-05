@@ -13,6 +13,7 @@ HTTP/1.1 fallback, so the channel's client always requires HTTP/2.
 grpc_channel(
   url,
   headers = NULL,
+  credentials = NULL,
   tls = NULL,
   keepalive = grpc_keepalive(),
   max_message = 128 * 1024^2,
@@ -34,7 +35,19 @@ grpc_channel(
   as `metadata` in
   [`grpc_call()`](https://pedrobtz.github.io/zugrpc/reference/grpc_call.md),
   with the same reserved names. A call's own metadata replaces a channel
-  header of the same name.
+  header of the same name. Headers are part of the channel, and go
+  wherever it is saved or sent, so `authorization` is refused here: pass
+  a token as `credentials`.
+
+- credentials:
+
+  Call credentials from
+  [`grpc_bearer_token()`](https://pedrobtz.github.io/zugrpc/reference/grpc_bearer_token.md)
+  or
+  [`grpc_call_credentials()`](https://pedrobtz.github.io/zugrpc/reference/grpc_bearer_token.md),
+  or `NULL` for none. They need an `https://` URL, or an `http://` one
+  to a loopback host. Their metadata may not share a name with `headers`
+  or with a call's `metadata`.
 
 - tls:
 
@@ -64,7 +77,10 @@ grpc_channel(
   come from `zuhttp` unchanged. The channel derives its own client from
   it, with HTTP/2 required, no HTTP content coding and no query. Its
   headers may not use a name reserved for metadata (see `metadata` in
-  [`grpc_call()`](https://pedrobtz.github.io/zugrpc/reference/grpc_call.md)).
+  [`grpc_call()`](https://pedrobtz.github.io/zugrpc/reference/grpc_call.md)),
+  nor `authorization`. The channel holds the client and everything in
+  it, such as a proxy URL with a password or middleware that captures a
+  token, so keep secrets out of it and pass a token as `credentials`.
   `NULL` builds a fresh one.
 
 ## Value

@@ -2,6 +2,17 @@
 
 ## zugrpc 0.0.0.9000
 
+- [`grpc_bearer_token()`](https://pedrobtz.github.io/zugrpc/reference/grpc_bearer_token.md)
+  and
+  [`grpc_call_credentials()`](https://pedrobtz.github.io/zugrpc/reference/grpc_bearer_token.md)
+  make call credentials, passed as `grpc_channel(credentials =)`. The
+  secret stays in the R session: a channel or stream that is saved, or
+  sent to another process, carries no token, and a copy there refuses
+  calls until it is created again. A provider runs before every call, so
+  a token can be refreshed. Credentials need TLS or a loopback host.
+  `headers`, and a `client`’s headers, no longer accept `authorization`
+  ([\#56](https://github.com/pedrobtz/zugrpc/issues/56)).
+
 - Metadata named `r`, `re` or `req` is sent, instead of failing the call
   with an error from zuhttp
   ([\#81](https://github.com/pedrobtz/zugrpc/issues/81)).

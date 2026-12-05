@@ -62,6 +62,7 @@ fallback, so the channel's client always requires HTTP/2.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">grpc_channel</span><span class="op">(</span></span>
 <span>  <span class="va">url</span>,</span>
 <span>  headers <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  credentials <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  tls <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  keepalive <span class="op">=</span> <span class="fu"><a href="grpc_keepalive.html">grpc_keepalive</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  max_message <span class="op">=</span> <span class="fl">128</span> <span class="op">*</span> <span class="fl">1024</span><span class="op">^</span><span class="fl">2</span>,</span>
@@ -83,7 +84,16 @@ port is from 1 to 65535. No path, query or user information.</p></dd>
 <dd><p>Metadata sent on every call: a named character vector or a
 named list, as <code>metadata</code> in <code><a href="grpc_call.html">grpc_call()</a></code>, with the same reserved
 names. A call's own metadata replaces a channel header of the same
-name.</p></dd>
+name. Headers are part of the channel, and go wherever it is saved or
+sent, so <code>authorization</code> is refused here: pass a token as
+<code>credentials</code>.</p></dd>
+
+
+<dt id="arg-credentials">credentials<a class="anchor" aria-label="anchor" href="#arg-credentials"></a></dt>
+<dd><p>Call credentials from <code><a href="grpc_bearer_token.html">grpc_bearer_token()</a></code> or
+<code><a href="grpc_bearer_token.html">grpc_call_credentials()</a></code>, or <code>NULL</code> for none. They need an <code>https://</code>
+URL, or an <code>http://</code> one to a loopback host. Their metadata may not
+share a name with <code>headers</code> or with a call's <code>metadata</code>.</p></dd>
 
 
 <dt id="arg-tls">tls<a class="anchor" aria-label="anchor" href="#arg-tls"></a></dt>
@@ -109,8 +119,10 @@ with <code>RESOURCE_EXHAUSTED</code>.</p></dd>
 pins, middleware and test transports come from <code>zuhttp</code> unchanged. The
 channel derives its own client from it, with HTTP/2 required, no HTTP
 content coding and no query. Its headers may not use a name reserved
-for metadata (see <code>metadata</code> in <code><a href="grpc_call.html">grpc_call()</a></code>). <code>NULL</code> builds a fresh
-one.</p></dd>
+for metadata (see <code>metadata</code> in <code><a href="grpc_call.html">grpc_call()</a></code>), nor <code>authorization</code>.
+The channel holds the client and everything in it, such as a proxy URL
+with a password or middleware that captures a token, so keep secrets
+out of it and pass a token as <code>credentials</code>. <code>NULL</code> builds a fresh one.</p></dd>
 
 </dl></div>
     <div class="section level2">

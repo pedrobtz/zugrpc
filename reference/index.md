@@ -2,6 +2,9 @@
 
 ## All functions
 
+- [`grpc_bearer_token()`](https://pedrobtz.github.io/zugrpc/reference/grpc_bearer_token.md)
+  [`grpc_call_credentials()`](https://pedrobtz.github.io/zugrpc/reference/grpc_bearer_token.md)
+  : Call credentials
 - [`grpc_call()`](https://pedrobtz.github.io/zugrpc/reference/grpc_call.md)
   : Make a unary gRPC call
 - [`grpc_channel()`](https://pedrobtz.github.io/zugrpc/reference/grpc_channel.md)

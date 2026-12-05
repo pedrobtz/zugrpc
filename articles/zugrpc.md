@@ -34,14 +34,17 @@ ch
 #>   streams:   0 open
 ```
 
-`headers` go on every call, `keepalive` keeps an idle connection
-checked, and `max_message` limits the size of a response message.
+`headers` go on every call, `credentials` authenticate each call,
+`keepalive` keeps an idle connection checked, and `max_message` limits
+the size of a response message. A token goes in `credentials`, never in
+`headers`: headers are part of the channel, and would be saved or sent
+to another process with it.
 
 ``` r
 
 grpc_channel(
   "https://spark.example.org:443",
-  headers = c(authorization = "Bearer ..."),
+  credentials = grpc_bearer_token(Sys.getenv("SPARK_TOKEN")),
   keepalive = grpc_keepalive(time = 60, timeout = 20),
   max_message = 128 * 1024^2
 )
@@ -193,7 +196,7 @@ backend.
 ``` r
 
 zugrpc_info()
-#> zugrpc 0.0.0.9000 on zuhttp 0.1.0.9000
+#> zugrpc 0.0.0.9000 on zuhttp 0.1.1
 #>   HTTP/2:      yes
 #>   TLS backend: openssl
 ```
