@@ -10,7 +10,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/pedrobtz/zugrpc/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/pedrobtz/zugrpc/blob/0.1.0/DESCRIPTION)
 
 Baltazar P (2026). *zugrpc: Client for 'gRPC' Remote Procedure Calls
 over HTTP/2*. R package version 0.1.0,
