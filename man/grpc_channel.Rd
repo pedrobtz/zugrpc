@@ -7,6 +7,7 @@
 grpc_channel(
   url,
   headers = NULL,
+  credentials = NULL,
   tls = NULL,
   keepalive = grpc_keepalive(),
   max_message = 128 * 1024^2,
@@ -21,7 +22,14 @@ port is from 1 to 65535. No path, query or user information.}
 \item{headers}{Metadata sent on every call: a named character vector or a
 named list, as \code{metadata} in \code{\link[=grpc_call]{grpc_call()}}, with the same reserved
 names. A call's own metadata replaces a channel header of the same
-name.}
+name. Headers are part of the channel, and go wherever it is saved or
+sent, so \code{authorization} is refused here: pass a token as
+\code{credentials}.}
+
+\item{credentials}{Call credentials from \code{\link[=grpc_bearer_token]{grpc_bearer_token()}} or
+\code{\link[=grpc_call_credentials]{grpc_call_credentials()}}, or \code{NULL} for none. They need an \verb{https://}
+URL, or an \verb{http://} one to a loopback host. Their metadata may not
+share a name with \code{headers} or with a call's \code{metadata}.}
 
 \item{tls}{Certificate trust settings from \code{\link[zuhttp:zu_tls]{zuhttp::zu_tls()}}, for an
 \verb{https://} URL.}
@@ -39,8 +47,10 @@ with \code{RESOURCE_EXHAUSTED}.}
 pins, middleware and test transports come from \code{zuhttp} unchanged. The
 channel derives its own client from it, with HTTP/2 required, no HTTP
 content coding and no query. Its headers may not use a name reserved
-for metadata (see \code{metadata} in \code{\link[=grpc_call]{grpc_call()}}). \code{NULL} builds a fresh
-one.}
+for metadata (see \code{metadata} in \code{\link[=grpc_call]{grpc_call()}}), nor \code{authorization}.
+The channel holds the client and everything in it, such as a proxy URL
+with a password or middleware that captures a token, so keep secrets
+out of it and pass a token as \code{credentials}. \code{NULL} builds a fresh one.}
 }
 \value{
 A \code{zugrpc_channel}.

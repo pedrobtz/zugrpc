@@ -75,6 +75,10 @@ grpc_stream <- function(
     ),
     zuhttp_error = function(cnd) transport_abort(cnd, method)
   )
+  # The response keeps the request it answered, headers and credentials
+  # included; a stream is an object a caller can save or send (#56). The
+  # body is read through read_state, never through the request.
+  res$request <- NULL
   new_stream(channel, res, method, req$deadline_at)
 }
 
