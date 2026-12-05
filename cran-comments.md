@@ -3,8 +3,7 @@
 This is a new submission.
 
 zugrpc depends on two packages by the same maintainer, 'zuhttp' and
-'zuproto'. They are submitted first, and zugrpc is submitted only once both
-are on CRAN.
+'zuproto', both on CRAN.
 
 ## R CMD check results
 

@@ -1,4 +1,6 @@
-# zugrpc 0.0.0.9000
+# zugrpc 0.1.0
+
+* First release.
 
 * `grpc_bearer_token()` and `grpc_call_credentials()` make call
   credentials, passed as `grpc_channel(credentials =)`. The secret stays in
