@@ -94,10 +94,7 @@ new_credentials <- function(kind, provider) {
 }
 
 credentials_registry <- function() {
-  if (is.null(rpc_env$credentials)) {
-    rpc_env$credentials <- new.env(parent = emptyenv())
-  }
-  rpc_env$credentials
+  credential_store
 }
 
 forget_credentials <- function(key) {

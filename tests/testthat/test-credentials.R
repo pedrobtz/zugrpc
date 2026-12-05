@@ -245,6 +245,26 @@ test_that("printing shows the kind of credentials, never the secret", {
   grpc_close(ch)
 })
 
+test_that("no zugrpc function carries the secret, kept source or not", {
+  # With R_KEEP_PKG_SOURCE=yes, as CI installs, a function's source
+  # reference reaches environments from the package's lazy-load database;
+  # the registry must not be one of them (#56).
+  cred <- grpc_bearer_token(test_secret())
+  expect_true(exists(
+    cred$key,
+    envir = credentials_registry(),
+    inherits = FALSE
+  ))
+  for (fn in list(
+    grpc_close,
+    grpc_channel,
+    grpc_stream,
+    credentials_metadata
+  )) {
+    expect_false(has_secret(fn))
+  }
+})
+
 test_that("a forked child authenticates from its copy of the registry", {
   skip_on_os("windows")
   cred <- grpc_bearer_token("t")

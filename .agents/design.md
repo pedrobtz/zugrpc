@@ -493,9 +493,13 @@ agree on four rules, which zugrpc follows:
 Where the secret lives: D7 rules out C, and R serialises a closure's
 environment and an external pointer's protected value, so neither an
 object field nor a closure on the object will do. The secret, as the
-provider function, sits in a registry in the namespace. The credentials
-object is an environment holding the kind and a key, and a finaliser
-removes the registry entry with the last reference. A copy unserialised in
+provider function, sits in a registry that `.onLoad` makes and binds in
+the namespace. It must not be an environment that existed when the package
+was built, such as the session cache: those are written to the lazy-load
+database, and with `R_KEEP_PKG_SOURCE=yes` every function's source
+reference reaches them, so serialising any zugrpc closure would carry them.
+The credentials object is an environment holding the kind and a key, and a
+finaliser removes the registry entry with the last reference. A copy unserialised in
 another process finds nothing under its key and refuses the call with
 `zugrpc_error_argument`; it never sends the call without credentials. The
 key joins host, process id, the session's temporary directory name and a
