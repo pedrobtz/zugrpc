@@ -16,7 +16,13 @@
 #' @param headers Metadata sent on every call: a named character vector or a
 #'   named list, as `metadata` in [grpc_call()], with the same reserved
 #'   names. A call's own metadata replaces a channel header of the same
-#'   name.
+#'   name. Headers are part of the channel, and go wherever it is saved or
+#'   sent, so `authorization` is refused here: pass a token as
+#'   `credentials`.
+#' @param credentials Call credentials from [grpc_bearer_token()] or
+#'   [grpc_call_credentials()], or `NULL` for none. They need an `https://`
+#'   URL, or an `http://` one to a loopback host. Their metadata may not
+#'   share a name with `headers` or with a call's `metadata`.
 #' @param tls Certificate trust settings from [zuhttp::zu_tls()], for an
 #'   `https://` URL.
 #' @param keepalive HTTP/2 keepalive from [grpc_keepalive()], or `NULL` for
@@ -30,8 +36,10 @@
 #'   pins, middleware and test transports come from `zuhttp` unchanged. The
 #'   channel derives its own client from it, with HTTP/2 required, no HTTP
 #'   content coding and no query. Its headers may not use a name reserved
-#'   for metadata (see `metadata` in [grpc_call()]). `NULL` builds a fresh
-#'   one.
+#'   for metadata (see `metadata` in [grpc_call()]), nor `authorization`.
+#'   The channel holds the client and everything in it, such as a proxy URL
+#'   with a password or middleware that captures a token, so keep secrets
+#'   out of it and pass a token as `credentials`. `NULL` builds a fresh one.
 #'
 #' @return A `zugrpc_channel`.
 #' @seealso [grpc_call()] to make a call, [grpc_close()] to close it.
@@ -43,6 +51,7 @@
 grpc_channel <- function(
   url,
   headers = NULL,
+  credentials = NULL,
   tls = NULL,
   keepalive = grpc_keepalive(),
   # The same 128 MiB as default_max_message, written out for the usage.
@@ -81,6 +90,37 @@ grpc_channel <- function(
         )
       )
     }
+    # The channel holds the client, so its headers go wherever the channel
+    # is saved or sent, as `headers` would (#56).
+    if ("authorization" %in% client_names) {
+      zugrpc_abort(
+        "argument",
+        paste0(
+          "`client` sets 'authorization', which would be saved with the ",
+          "channel: pass the token as `credentials = grpc_bearer_token()`."
+        )
+      )
+    }
+  }
+  if (!is.null(credentials)) {
+    if (!inherits(credentials, "zugrpc_credentials")) {
+      zugrpc_abort(
+        "argument",
+        "`credentials` must come from grpc_bearer_token() or grpc_call_credentials()."
+      )
+    }
+    check_credentials_transport(target)
+  }
+  headers <- metadata_encode(headers)
+  if ("authorization" %in% names(headers)) {
+    # A channel is saved and sent with what it holds (#56).
+    zugrpc_abort(
+      "argument",
+      paste0(
+        "`headers` may not set 'authorization', which would be saved with ",
+        "the channel: pass the token as `credentials = grpc_bearer_token()`."
+      )
+    )
   }
   if (!is.null(keepalive) && !inherits(keepalive, "zugrpc_keepalive")) {
     zugrpc_abort("argument", "`keepalive` must come from grpc_keepalive().")
@@ -111,7 +151,8 @@ grpc_channel <- function(
   ch$origin <- target$origin
   ch$authority <- target$authority
   ch$tls <- target$tls
-  ch$headers <- metadata_encode(headers)
+  ch$headers <- headers
+  ch$credentials <- credentials
   ch$max_message <- max_message
   ch$client <- client
   # Streams bound max_message per message, not the whole body (§6.3). The
@@ -158,6 +199,9 @@ print.zugrpc_channel <- function(x, ...) {
   state <- if (x$closed) "closed" else "open"
   cat(sprintf("<zugrpc_channel> %s\n", x$authority))
   cat(sprintf("  transport: %s\n", transport))
+  if (!is.null(x$credentials)) {
+    cat(sprintf("  auth:      %s\n", x$credentials$kind))
+  }
   cat(sprintf("  state:     %s\n", state))
   cat(sprintf("  streams:   %d open\n", length(ls(x$streams))))
   invisible(x)
@@ -259,6 +303,7 @@ parse_target <- function(url) {
   list(
     origin = paste0(scheme, "://", m[3L]),
     authority = m[3L],
+    host = m[4L],
     tls = scheme == "https"
   )
 }

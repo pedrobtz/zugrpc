@@ -194,6 +194,13 @@ build_request <- function(channel, method, request, metadata, deadline) {
   }
   timeout <- if (!is.null(seconds)) grpc_timeout(seconds)
   metadata <- metadata_merge(channel$headers, metadata_encode(metadata))
+  if (!is.null(channel$credentials)) {
+    metadata <- with_credentials(
+      metadata,
+      credentials_metadata(channel$credentials, method),
+      method
+    )
+  }
   # A caller's user-agent goes before zugrpc's, as other gRPC clients do.
   agent <- user_agent()
   if ("user-agent" %in% names(metadata)) {
@@ -426,4 +433,22 @@ lower_names <- function(fields) {
 # not metadata (§6.2, §6.4).
 user_metadata <- function(fields) {
   fields[!is_reserved_name(names(fields))]
+}
+
+# Credential metadata goes last and replaces nothing: a name it shares with
+# a header or with the call's metadata is the caller's mistake, not a
+# precedence rule to guess at (#56).
+with_credentials <- function(metadata, credential, method) {
+  shared <- intersect(names(credential), names(metadata))
+  if (length(shared)) {
+    zugrpc_abort(
+      "argument",
+      sprintf(
+        "Metadata '%s' is set by both the credentials and the call or channel.",
+        shared[1L]
+      ),
+      method = method
+    )
+  }
+  c(metadata, credential)
 }

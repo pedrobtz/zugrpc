@@ -141,16 +141,16 @@ test_that("a deadline under a millisecond still bounds the request", {
 test_that("call metadata replaces a channel header of the same name", {
   m <- mock_channel(
     grpc_response(),
-    headers = c(authorization = "Bearer a", "x-team" = "r")
+    headers = c("x-tenant" = "a", "x-team" = "r")
   )
   grpc_call(
     m$channel,
     "/a.B/C",
     raw(),
-    metadata = c(authorization = "Bearer b")
+    metadata = c("X-Tenant" = "b")
   )
   req <- m$seen$requests[[1L]]
-  expect_identical(sent_header(req, "authorization"), "Bearer b")
+  expect_identical(sent_header(req, "x-tenant"), "b")
   expect_identical(sent_header(req, "x-team"), "r")
 })
 
@@ -574,11 +574,11 @@ test_that("a client's query and reserved headers stay out of requests (#83)", {
     "http://localhost:50051",
     client = zuhttp::zu_client(
       transport = fake,
-      headers = c(authorization = "a")
+      headers = c("x-api-version" = "a")
     )
   )
   grpc_call(ch, "/a.B/C", raw())
-  expect_identical(sent_header(seen$req, "authorization"), "a")
+  expect_identical(sent_header(seen$req, "x-api-version"), "a")
 })
 
 test_that("the channel's client decodes no HTTP content coding (#83)", {
@@ -653,7 +653,11 @@ test_that("a request is the same under a hostile session (#62)", {
   # format(), paste() and sprintf() follow these options and the locale;
   # what zuhttp is handed must not.
   build <- function() {
-    m <- mock_channel(grpc_response(), headers = c(authorization = "Bearer t"))
+    m <- mock_channel(
+      grpc_response(),
+      headers = c("x-tenant" = "t"),
+      credentials = grpc_bearer_token("t")
+    )
     for (d in c(1e-9, 0.1, 1000, 1e6, 1e9, 1e12)) {
       grpc_call(
         m$channel,

@@ -50,7 +50,7 @@ except to decode `google.rpc.Status` when a call fails.
   has no C code at all (D1).
 - Not a server. No listening socket, no service registration.
 - Not gRPC-Web or Connect. Both are HTTP/1.1-compatible variants
-  (§6.7); Spark Connect speaks neither, and v0.1.0 follows Spark.
+  (§6.8); Spark Connect speaks neither, and v0.1.0 follows Spark.
 
 ### 1.2 Where it sits among CRAN packages
 
@@ -189,7 +189,7 @@ holding the open response and its buffer.
 ch <- grpc_channel("http://localhost:15002")      # h2c, prior knowledge
 ch <- grpc_channel("https://spark.example.org:443",
                    tls = zuhttp::zu_tls(ca_file = NULL),
-                   headers = c(authorization = "Bearer ..."),
+                   credentials = grpc_bearer_token(token),
                    keepalive = grpc_keepalive(time = 60, timeout = 20),
                    max_message = 128 * 1024^2)
 grpc_close(ch)
@@ -467,7 +467,54 @@ condition inside a read, it has already closed the HTTP/2 connection, not
 reset the stream (zuhttp#338). zugrpc closes nothing itself, so D8 holds to
 the letter, but the channel loses that connection until zuhttp is fixed.
 
-### 6.7 What Spark cannot use
+### 6.7 Call credentials
+
+*Added 2026-12-05 (D14, #56).* A token is not metadata. Passed as
+`headers = c(authorization = ...)`, it sat in the channel as a character
+vector, and went wherever the channel did: `saveRDS()`, callr, future,
+mirai, targets, parallel, error caches. grpc-go
+(`credentials.PerRPCCredentials`), grpcio (`access_token_call_credentials`,
+`metadata_call_credentials`) and grpc-js (`createFromMetadataGenerator`)
+agree on four rules, which zugrpc follows:
+
+1. Credentials are their own type. `grpc_bearer_token(token)` and
+   `grpc_call_credentials(provider)` make a `zugrpc_credentials`, passed
+   as `grpc_channel(credentials =)`.
+2. A provider runs before every call, with the method, so an expiring
+   token (Databricks OAuth, one hour) is refreshed. Its result is sent
+   and never stored. A provider that raises fails the call as
+   `UNAVAILABLE` with the error as `parent` and sends nothing, as grpc-go
+   does for per-RPC credentials that fail.
+3. They need TLS: an `https://` URL, or an `http://` one to `localhost`,
+   `127.0.0.0/8` or `[::1]`, as PySpark allows `local_channel_credentials()`
+   for localhost.
+4. They are opaque. They print as their kind, and they never serialise.
+
+Where the secret lives: D7 rules out C, and R serialises a closure's
+environment and an external pointer's protected value, so neither an
+object field nor a closure on the object will do. The secret, as the
+provider function, sits in a registry that `.onLoad` makes and binds in
+the namespace. It must not be an environment that existed when the package
+was built, such as the session cache: those are written to the lazy-load
+database, and with `R_KEEP_PKG_SOURCE=yes` every function's source
+reference reaches them, so serialising any zugrpc closure would carry them.
+The credentials object is an environment holding the kind and a key, and a
+finaliser removes the registry entry with the last reference. A copy unserialised in
+another process finds nothing under its key and refuses the call with
+`zugrpc_error_argument`; it never sends the call without credentials. The
+key joins host, process id, the session's temporary directory name and a
+counter, so another session's secret cannot answer to it, and draws
+nothing from R's random number generator.
+
+The same reasoning closes the sibling paths. `headers` and a `client`'s
+own headers refuse `authorization`. A stream drops the request from the
+zuhttp response it keeps, because that request carries every header it
+sent. Credential metadata shares no name with a header or the call's
+metadata: a clash is an argument error, not a precedence rule. A `client`
+still carries what the caller put in it, such as a proxy password or
+middleware, and its documentation says so.
+
+### 6.8 What Spark cannot use
 
 gRPC-Web (`PROTOCOL-WEB.md`) moves trailers into the body as a frame
 flagged `0x80` so browsers can read them over HTTP/1.1; Connect
@@ -827,6 +874,11 @@ any of them.
 - **D12 (C).** `identity` is the only encoding in v0.1.0; `gzip` waits
   for `zukomp` so that no second zlib binding is written.
 - **D13 (C).** MIT, with the googleapis licence in `inst/COPYRIGHTS`.
+- **D14 (C).** *Added 2026-12-05 (#56).* Call credentials are a type of
+  their own, produced per call, bound to TLS and never serialised; the
+  secret lives in a namespace registry keyed by an id the channel holds
+  (§6.7). `headers` refuses `authorization`. Taken in Stage 8 rather than
+  0.2.0 because 0.1.0's API would otherwise teach `headers =` for tokens.
 
 ## 16. Later versions, in the order they are expected
 

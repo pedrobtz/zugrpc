@@ -293,6 +293,11 @@ fixed. No new features. Only submission is left when it closes.
    request that closes it.
 2. `pkg-cran-review`, after those fixes, with every FAIL and WARN resolved.
 
+**Deviation (2026-12-05).** Stage 8 adds one feature, call credentials
+(#56, design §6.7, D14): a token passed as `headers` was saved and sent
+with the channel, and 0.1.0's API would have taught that use. It is a
+sub-issue of this stage, with its own pull request.
+
 **Exit criteria.**
 
 - Every blocking and required review issue is closed.
