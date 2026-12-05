@@ -41,7 +41,17 @@ messages yourself, typically with
 
 ## Installation
 
-zugrpc is not on CRAN yet. Install the development version from GitHub:
+Install zugrpc from
+[r-universe](https://pedrobtz.r-universe.dev/zugrpc):
+
+``` r
+install.packages(
+  "zugrpc",
+  repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org")
+)
+```
+
+or the development version from GitHub:
 
 ``` r
 # install.packages("pak")
