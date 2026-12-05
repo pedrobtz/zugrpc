@@ -24,7 +24,7 @@ for the full transport report.
 
 ``` r
 zugrpc_info()
-#> zugrpc 0.0.0.9000 on zuhttp 0.1.1
+#> zugrpc 0.1.0 on zuhttp 0.1.0
 #>   HTTP/2:      yes
 #>   TLS backend: openssl
 ```

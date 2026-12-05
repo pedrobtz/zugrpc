@@ -1,6 +1,8 @@
 # Changelog
 
-## zugrpc 0.0.0.9000
+## zugrpc 0.1.0
+
+- First release.
 
 - [`grpc_bearer_token()`](https://pedrobtz.github.io/zugrpc/reference/grpc_bearer_token.md)
   and
