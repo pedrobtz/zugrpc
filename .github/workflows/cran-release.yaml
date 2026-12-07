@@ -4,6 +4,7 @@
 # Pinned to a commit because it holds a write token (shared ci.md).
 on:
   push:
+    branches: [main]
     paths: [CRAN-SUBMISSION]
   workflow_dispatch:
 
